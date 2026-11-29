@@ -1548,6 +1548,23 @@
       </ul>
     </div>
   </div>
+  <div class="modal-overlay" id="boulder-location-modal" hidden>
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <strong>Switch boulder location</strong>
+        <button class="icon-btn" id="boulder-location-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <ul class="modal-list location-list">
+        <li class="location-option location-option-active" aria-current="true"><span class="location-name"><span>Grampians/Gariwerd</span><span class="location-region">Victoria, Australia</span></span><svg class="location-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Selected"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></li>
+        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Cathedral Ranges</span><span class="location-region">Victoria, Australia</span></span><span class="location-soon">Coming soon</span></li>
+        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Mount Alexander</span><span class="location-region">Victoria, Australia</span></span><span class="location-soon">Coming soon</span></li>
+        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Mount Macedon</span><span class="location-region">Victoria, Australia</span></span><span class="location-soon">Coming soon</span></li>
+        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Fontainebleau</span><span class="location-region">France</span></span><span class="location-soon">Coming soon</span></li>
+        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Rocklands</span><span class="location-region">South Africa</span></span><span class="location-soon">Coming soon</span></li>
+        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Squamish</span><span class="location-region">Canada</span></span><span class="location-soon">Coming soon</span></li>
+      </ul>
+    </div>
+  </div>
 
   <div class="main-layout">
   <div class="panel filters-panel">
@@ -4811,7 +4828,14 @@ function jumpToBoulderPin(name) {
 const locationModal = document.getElementById("location-modal");
 const locationSwapBtn = document.getElementById("location-swap-btn");
 const locationClose = document.getElementById("location-close");
-locationSwapBtn.addEventListener("click", (e) => { e.stopPropagation(); locationModal.hidden = false; });
+const boulderLocationModal = document.getElementById("boulder-location-modal");
+// The swap button opens the boulder window on Find boulders and the weather window on the forecast.
+locationSwapBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  (document.body.classList.contains("view-weather") ? locationModal : boulderLocationModal).hidden = false;
+});
+document.getElementById("boulder-location-close").addEventListener("click", () => { boulderLocationModal.hidden = true; });
+boulderLocationModal.addEventListener("click", (e) => { if (e.target === boulderLocationModal) boulderLocationModal.hidden = true; });
 locationClose.addEventListener("click", () => { locationModal.hidden = true; });
 const locationList = locationModal.querySelector(".location-list");
 function chooseArea(li) {
