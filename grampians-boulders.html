@@ -1534,17 +1534,17 @@
   <div class="modal-overlay" id="location-modal" hidden>
     <div class="modal-box modal-wide">
       <div class="modal-header">
-        <strong>Switch location</strong>
+        <strong>Switch weather location</strong>
         <button class="icon-btn" id="location-close" type="button" aria-label="Close">✕</button>
       </div>
       <ul class="modal-list location-list">
-        <li class="location-option location-option-active" aria-current="true"><span class="location-name"><span>Grampians/Gariwerd</span><span class="location-region">Victoria, Australia</span></span><svg class="location-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Selected"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></li>
-        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Cathedral Ranges</span><span class="location-region">Victoria, Australia</span></span><span class="location-soon">Coming soon</span></li>
-        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Mount Alexander</span><span class="location-region">Victoria, Australia</span></span><span class="location-soon">Coming soon</span></li>
-        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Mount Macedon</span><span class="location-region">Victoria, Australia</span></span><span class="location-soon">Coming soon</span></li>
-        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Fontainebleau</span><span class="location-region">France</span></span><span class="location-soon">Coming soon</span></li>
-        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Rocklands</span><span class="location-region">South Africa</span></span><span class="location-soon">Coming soon</span></li>
-        <li class="location-option" aria-disabled="true"><span class="location-name"><span>Squamish</span><span class="location-region">Canada</span></span><span class="location-soon">Coming soon</span></li>
+        <li class="location-option location-option-active" data-area="Grampians" role="button" tabindex="0" aria-current="true"><span class="location-name"><span>Grampians/Gariwerd</span><span class="location-region">Victoria, Australia</span></span><svg class="location-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Selected"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></li>
+        <li class="location-option" data-area="Cathedral Ranges" role="button" tabindex="0"><span class="location-name"><span>Cathedral Ranges</span><span class="location-region">Victoria, Australia</span></span></li>
+        <li class="location-option" data-area="Mount Alexander" role="button" tabindex="0"><span class="location-name"><span>Mount Alexander</span><span class="location-region">Victoria, Australia</span></span></li>
+        <li class="location-option" data-area="Mount Macedon" role="button" tabindex="0"><span class="location-name"><span>Mount Macedon</span><span class="location-region">Victoria, Australia</span></span></li>
+        <li class="location-option" data-area="Fontainebleau" role="button" tabindex="0"><span class="location-name"><span>Fontainebleau</span><span class="location-region">France</span></span></li>
+        <li class="location-option" data-area="Rocklands" role="button" tabindex="0"><span class="location-name"><span>Rocklands</span><span class="location-region">South Africa</span></span></li>
+        <li class="location-option" data-area="Squamish" role="button" tabindex="0"><span class="location-name"><span>Squamish</span><span class="location-region">Canada</span></span></li>
       </ul>
     </div>
   </div>
@@ -1700,8 +1700,14 @@ window.addEventListener("unhandledrejection", (e) => {
 // request the page makes, so the published snapshot can't drift out of step with it.
 // Keep it self-contained: plain declarations, nothing from elsewhere in the page.
 const WX_SPOTS = [
-  { name: "Northern Grampians", lat: -36.97, lng: 142.44, covers: "Andersens, Trackside, the Citadel and surrounds" },
-  { name: "Central Grampians", lat: -37.14, lng: 142.52, covers: "Bleachers, Venus Baths and surrounds" },
+  { area: "Grampians", name: "Northern Grampians", lat: -36.97, lng: 142.44, covers: "Andersens, Trackside, the Citadel and surrounds" },
+  { area: "Grampians", name: "Central Grampians", lat: -37.14, lng: 142.52, covers: "Bleachers, Venus Baths and surrounds" },
+  { area: "Cathedral Ranges", name: "Cathedral Ranges", lat: -37.30, lng: 145.90, covers: "the Cathedral Range and surrounds" },
+  { area: "Mount Alexander", name: "Mount Alexander", lat: -37.05, lng: 144.30, covers: "Mount Alexander and surrounds" },
+  { area: "Mount Macedon", name: "Mount Macedon", lat: -37.35, lng: 144.58, covers: "Mount Macedon and surrounds" },
+  { area: "Fontainebleau", name: "Fontainebleau", lat: 48.40, lng: 2.70, covers: "Fontainebleau and surrounds" },
+  { area: "Rocklands", name: "Rocklands", lat: -32.20, lng: 18.95, covers: "Rocklands and surrounds" },
+  { area: "Squamish", name: "Squamish", lat: 49.70, lng: -123.15, covers: "Squamish and surrounds" },
 ];
 // The forecast is one scrolling feed: WX_DAYS_PER_BATCH days are shown to start, and
 // another batch is appended each time the reader nears the bottom, up to the
@@ -1748,7 +1754,7 @@ let wxData = null;       // one list of days per spot, parsed from Open-Meteo's 
 let wxFetchedAt = null;  // when that forecast left Open-Meteo (ms since the epoch)
 let wxSource = null;     // "snapshot" | "live" | "saved"
 let wxLoading = false, wxLastAttempt = 0;
-let wxSpot = 0, wxShown = WX_DAYS_PER_BATCH, wxYesterdayOpen = false;
+let wxSpot = 0, wxArea = "Grampians", wxShown = WX_DAYS_PER_BATCH, wxYesterdayOpen = false;
 let wxRenderedFor = null, wxRenderedStale = null;
 
 // --- Small helpers ---
@@ -1781,8 +1787,27 @@ function wxToday(now = new Date()) {
   return wxIsoDate(now);
 }
 
-wxSpots.innerHTML = WX_SPOTS.map((sp, i) =>
-  `<button type="button" class="wx-spot" data-i="${i}" aria-pressed="${i === 0}">${sp.name}</button>`).join("");
+function wxRenderSpotButtons() {
+  const spots = WX_SPOTS.map((sp, i) => ({ sp, i })).filter(x => x.sp.area === wxArea);
+  wxSpots.innerHTML = spots.map(({ sp, i }) => `<button type="button" class="wx-spot" data-i="${i}" aria-pressed="${i === wxSpot}">${sp.name}</button>`).join("");
+  wxSpots.style.display = spots.length < 2 ? "none" : "";
+}
+// Picking an area in "Switch weather location" changes the forecast only; the climbs stay the Grampians.
+function wxSelectArea(area) {
+  wxArea = area;
+  wxSpot = WX_SPOTS.findIndex(sp => sp.area === area);
+  wxRenderSpotButtons();
+  updateWeatherHeader();
+  wxSafeRender();
+}
+// The heading says which forecast is showing while the weather tab is open.
+function updateWeatherHeader() {
+  const h = document.querySelector(".location-label h2");
+  if (!h) return;
+  const weather = document.body.classList.contains("view-weather");
+  h.textContent = weather ? (wxArea === "Grampians" ? "Grampians weather" : `${wxArea} weather`) : "Grampians";
+}
+wxRenderSpotButtons();
 wxSpots.addEventListener("click", (e) => {
   const b = e.target.closest(".wx-spot");
   if (!b) return;
@@ -2642,6 +2667,7 @@ function setView(view) {
   mapToggleBtns.forEach(b => b.hidden = isWeather);
   document.body.classList.toggle("view-weather", isWeather);
   document.body.classList.toggle("view-climbs", !isWeather);
+  updateWeatherHeader();
   // `map` belongs to the main script, which runs after this one and may have failed: a
   // dead map must not break switching tabs.
   if (!isWeather) setTimeout(() => { try { if (!mapFitted) fitMapToAll(); else map.invalidateSize(); } catch (err) { /* no map */ } }, 50);
@@ -4787,6 +4813,16 @@ const locationSwapBtn = document.getElementById("location-swap-btn");
 const locationClose = document.getElementById("location-close");
 locationSwapBtn.addEventListener("click", (e) => { e.stopPropagation(); locationModal.hidden = false; });
 locationClose.addEventListener("click", () => { locationModal.hidden = true; });
+const locationList = locationModal.querySelector(".location-list");
+function chooseArea(li) {
+  locationList.querySelectorAll(".location-option").forEach(x => { x.classList.remove("location-option-active"); x.removeAttribute("aria-current"); x.querySelector(".location-tick")?.remove(); });
+  li.classList.add("location-option-active"); li.setAttribute("aria-current", "true");
+  li.insertAdjacentHTML("beforeend", "<svg class=\"location-tick\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-label=\"Selected\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>");
+  wxSelectArea(li.dataset.area);
+  locationModal.hidden = true;
+}
+locationList.addEventListener("click", (e) => { const li = e.target.closest(".location-option"); if (li) chooseArea(li); });
+locationList.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; const li = e.target.closest(".location-option"); if (li) { e.preventDefault(); chooseArea(li); } });
 locationModal.addEventListener("click", (e) => { if (e.target === locationModal) locationModal.hidden = true; });
 
 // --- Weather ---
