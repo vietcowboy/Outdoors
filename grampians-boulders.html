@@ -850,6 +850,12 @@
   .location-region { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
   .location-name.location-inline { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 0.35rem; }
   .location-sep { color: var(--muted); font-size: 0.75rem; }
+  /* Selectable areas light up under the pointer, and while a finger is held down on a phone. */
+  .location-option[data-area] { cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: background-color 0.12s; }
+  .location-option[data-area]:hover,
+  .location-option[data-area]:focus-visible,
+  .location-option[data-area]:active { background-color: rgba(127, 127, 127, 0.16); }
+  .location-option[data-area]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .location-group { list-style: none; padding: 0.7rem 0 0.2rem; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 1px solid var(--border); }
   .location-tick { flex-shrink: 0; color: var(--accent); }
   .location-soon {
