@@ -1736,7 +1736,7 @@ function wxForecastUrl() {
     longitude: WX_SPOTS.map(s => s.lng).join(","),
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max",
     hourly: "precipitation,precipitation_probability,temperature_2m",
-    timezone: "Australia/Melbourne",
+    timezone: "auto",   // each spot in its own local time, so its days and hours line up
     forecast_days: WX_FORECAST_DAYS,
     past_days: WX_PAST_DAYS,
   });
@@ -1789,14 +1789,16 @@ const wxEsc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt
 // means today in Melbourne, not whatever the device's clock says. A laptop on UTC, or a
 // phone set to another timezone, used to find no day matching its own date for part of
 // every day — and showed no forecast at all.
-let wxMelbourneDate = null;
-function wxToday(now = new Date()) {
+const wxDateFormatters = new Map();
+// The spot's own time zone, from its forecast (see wxParsePayload); Melbourne until one arrives.
+const wxTzOf = days => (days && days.tz) || WX_TZ;
+function wxToday(now = new Date(), tz = WX_TZ) {
   try {
-    wxMelbourneDate = wxMelbourneDate || new Intl.DateTimeFormat("en-AU", {
-      timeZone: WX_TZ, year: "numeric", month: "2-digit", day: "2-digit",
-    });
+    if (!wxDateFormatters.has(tz)) wxDateFormatters.set(tz, new Intl.DateTimeFormat("en-AU", {
+      timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+    }));
     const part = {};
-    for (const p of wxMelbourneDate.formatToParts(now)) part[p.type] = p.value;
+    for (const p of wxDateFormatters.get(tz).formatToParts(now)) part[p.type] = p.value;
     if (/^\d{4}$/.test(part.year) && /^\d{2}$/.test(part.month) && /^\d{2}$/.test(part.day)) {
       return `${part.year}-${part.month}-${part.day}`;
     }
@@ -2198,14 +2200,14 @@ function wxWholeWeekends(days, count) {
 // today and the fortnight after it, one place further along — so it is still useful —
 // and a page left open past midnight moves on to the new day by itself instead of
 // labelling yesterday "Today".
-function wxTodayIndex(days, today = wxToday()) {
+function wxTodayIndex(days, today = wxToday(new Date(), wxTzOf(days))) {
   return Array.isArray(days) ? days.findIndex(d => d.date === today) : -1;
 }
-function wxCoversToday(spots, today = wxToday()) {
+function wxCoversToday(spots) {
   return Array.isArray(spots) && spots.length === WX_SPOTS.length
-    && spots.every(days => wxTodayIndex(days, today) >= 0);
+    && spots.every(days => wxTodayIndex(days) >= 0);
 }
-function wxView(days, today = wxToday()) {
+function wxView(days, today = wxToday(new Date(), wxTzOf(days))) {
   const k = wxTodayIndex(days, today);
   return k < 0 ? null : { yesterday: k > 0 ? days[k - 1] : null, days: days.slice(k) };
 }
@@ -2234,8 +2236,9 @@ function wxUpdatedText() {
   if (wxFetchedAt == null) return "";
   try {
     const at = new Date(wxFetchedAt);
-    const time = at.toLocaleTimeString("en-AU", { timeZone: WX_TZ, hour: "numeric", minute: "2-digit" });
-    const day = wxToday(at) === wxToday() ? "" : `${at.toLocaleDateString("en-AU", { timeZone: WX_TZ, weekday: "short" })} `;
+    const tz = wxTzOf(wxData && wxData[wxSpot]);
+    const time = at.toLocaleTimeString("en-AU", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+    const day = wxToday(at, tz) === wxToday(new Date(), tz) ? "" : `${at.toLocaleDateString("en-AU", { timeZone: tz, weekday: "short" })} `;
     return ` Updated ${day}${time}.`;
   } catch (err) { return ""; }
 }
@@ -2250,7 +2253,7 @@ function renderWeather() {
   // A press on the chart must not be torn down by a re-render: the touch belongs to the element
   // it started on. Render once the press has ended.
   if (typeof scrub !== "undefined" && scrub) { wxRenderDeferred = true; return; }
-  const today = wxToday();
+  const today = wxToday(new Date(), wxTzOf(wxData[wxSpot]));
   wxRenderedFor = today;
   wxRenderedStale = wxIsStale();
   const view = wxView(wxData[wxSpot], today);
@@ -2341,6 +2344,7 @@ function wxParsePayload(json) {
       };
     });
     while (days.length && wxEmptyDay(days[days.length - 1])) days.pop();
+    days.tz = typeof loc.timezone === "string" ? loc.timezone : WX_TZ;
     return days;
   });
 }
@@ -2658,7 +2662,7 @@ document.addEventListener("touchcancel", cancelTouch);
 // often the tab is switched to. With no forecast at all, that is also the retry.
 function wxTick() {
   if (document.visibilityState === "hidden") return;
-  if (wxData && (wxToday() !== wxRenderedFor || wxIsStale() !== wxRenderedStale)) wxSafeRender();
+  if (wxData && (wxToday(new Date(), wxTzOf(wxData[wxSpot])) !== wxRenderedFor || wxIsStale() !== wxRenderedStale)) wxSafeRender();
   const due = !wxData || wxFetchedAt == null || Date.now() - wxFetchedAt >= WX_REFRESH_AFTER_MS;
   if (due && !wxLoading && Date.now() - wxLastAttempt >= WX_MIN_REFRESH_GAP_MS) loadWeather(true);
 }
