@@ -230,7 +230,8 @@
     body { padding: 0 0.75rem 32px; }
   }
   @media (min-width: 961px) {
-    html, body { height: 100%; overflow: hidden; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* stop iOS/iPadOS scaling text up on wide screens */
+  html, body { height: 100%; overflow: hidden; }
     body { padding-bottom: 0; }
   }
   .wrap { max-width: 1200px; margin: 0 auto; }
@@ -565,7 +566,7 @@
   .modal-box.weather-box, .modal-box.modal-wide { width: 100%; max-width: 560px; box-sizing: border-box; }
   .modal-header h3 { margin: 0; font-size: 1.05rem; color: var(--text); }
   .wx-spots { display: flex; }
-  p.wx-covers { font-size: 0.72rem; color: var(--muted); margin: 8px 0 0.8rem; }
+  p.wx-covers { font-size: 0.72rem; color: var(--muted); margin: 8px 0 0.8rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Tab-style selector: the selected location is marked by an accent underline across
      its whole container, rather than a filled button. */
   .wx-spot {
