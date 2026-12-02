@@ -7,11 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
   try {
+    // Dark unless the visitor has picked light before (the toggle saves the choice).
     const savedTheme = localStorage.getItem("cragify-theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      document.documentElement.setAttribute("data-theme", savedTheme);
-    }
-  } catch (err) { /* localStorage unavailable — fall back to system preference */ }
+    document.documentElement.setAttribute("data-theme", savedTheme === "light" ? "light" : "dark");
+  } catch (err) { document.documentElement.setAttribute("data-theme", "dark"); }
 </script>
 <!-- Leaflet is served from this repo, not a CDN. It used to come from unpkg.com, which
      made the whole page hostage to a third party: the script is render-blocking, so an
