@@ -657,6 +657,19 @@
   .wx-bars { touch-action: pan-y; }
   .hour-scrub-time { font-size: 0.85rem; }
   .hour-scrub-heat { margin-top: 0.15rem; }
+  .subarea-map-btn { font: inherit; font-size: 0.72rem; margin-top: 4px; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--link); cursor: pointer; }
+  .subarea-map-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .sm-body { max-height: 75vh; overflow: auto; }
+  .sm-head { font-size: 0.78rem; color: var(--muted); margin: 0 0 8px; }
+  .sm-compass { font-weight: 700; color: var(--text); margin-right: 6px; }
+  .sm-grid { display: grid; gap: 6px; margin-bottom: 14px; }
+  .sm-tile { display: flex; flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 0.78rem; overflow: hidden; }
+  .sm-num { font-weight: 700; color: var(--accent); }
+  .sm-tname { line-height: 1.25; }
+  .sm-tgrade { color: var(--muted); font-size: 0.7rem; }
+  .sm-notes { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+  .sm-notes li { margin: 0 0 0.7rem; }
+  .sm-notes p { margin: 2px 0 0; color: var(--muted); }
   .photo-climbs { margin-top: 10px; max-height: 30vh; overflow: auto; font-size: 0.8rem; }
   .photo-climbs table { width: 100%; border-collapse: collapse; }
   .photo-climbs th, .photo-climbs td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
@@ -1519,6 +1532,12 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="subarea-map-modal" hidden>
+    <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+      <div class="modal-header"><strong id="sm-title"></strong><button type="button" class="modal-close" id="sm-close" aria-label="Close map">×</button></div>
+      <div class="sm-body" id="sm-body"></div>
+    </div>
+  </div>
   <div class="modal-overlay" id="photo-modal" hidden>
     <div class="modal-box photo-box" role="dialog" aria-modal="true" aria-labelledby="photo-title">
       <div class="modal-header"><strong id="photo-title"></strong><button type="button" class="modal-close" id="photo-close" aria-label="Close photo">×</button></div>
@@ -5110,7 +5129,7 @@ function render() {
             <span>${b.area}</span>
             ${areaHasPin ? pinButton(b.area) : ""}
           </div>
-          ${b.boulder ? `<div class="boulder-cell-inner"><span class="subarea-name">${b.boulder}</span>${boulderHasPin ? pinButton(b.boulder) : ""}</div>` : ""}
+          ${b.boulder ? `<div class="boulder-cell-inner"><span class="subarea-name">${b.boulder}</span>${boulderHasPin ? pinButton(b.boulder) : ""}</div><button type="button" class="subarea-map-btn" data-area="${escHtml(b.area)}" data-boulder="${escHtml(b.boulder)}">Map</button>` : ""}
           ${CLOSED_AREAS.includes(b.area) ? `<button type="button" class="closed-tag check-access-tag" data-url="${b.url}">CHECK ACCESS</button>` : ""}
         </div>
       </td>
@@ -5121,6 +5140,32 @@ function render() {
 
 updateTrackFill();
 render();
+
+// --- Sub-area map: a schematic of the climbs in one sub-area, numbered, with their descriptions. Not to scale. ---
+function subareaMapHtml(area, boulder) {
+  const list = BOULDERS.filter(b => b.area === area && b.boulder === boulder);
+  if (!list.length) return "<p>No climbs are listed for this sub-area.</p>";
+  const cols = Math.max(2, Math.min(6, Math.ceil(Math.sqrt(list.length * 1.6))));
+  const tiles = list.map((c, i) => `<div class="sm-tile"><span class="sm-num">${i + 1}</span><span class="sm-tname">${escHtml(c.name || "(unnamed project)")}</span><span class="sm-tgrade">${c.grade == null ? "Project" : "V" + c.grade}</span></div>`).join("");
+  const notes = list.map((c, i) => `<li><strong>${i + 1}. ${escHtml(c.name || "(unnamed project)")}</strong> <span class="sm-tgrade">${c.grade == null ? "Project" : "V" + c.grade}</span>${c.description ? `<p>${escHtml(c.description)}</p>` : ""}</li>`).join("");
+  return `<p class="sm-head"><span class="sm-compass">N ↑</span>Schematic, not to scale. Numbers match the list below.</p>
+    <div class="sm-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${tiles}</div>
+    <ol class="sm-notes">${notes}</ol>`;
+}
+const subareaMapModal = document.getElementById("subarea-map-modal");
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".subarea-map-btn");
+  if (btn) {
+    e.stopPropagation();
+    document.getElementById("sm-title").textContent = `${btn.dataset.area} · ${btn.dataset.boulder}`;
+    document.getElementById("sm-body").innerHTML = subareaMapHtml(btn.dataset.area, btn.dataset.boulder);
+    subareaMapModal.hidden = false;
+    return;
+  }
+  if (e.target === subareaMapModal) subareaMapModal.hidden = true;
+});
+document.getElementById("sm-close").addEventListener("click", () => { subareaMapModal.hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") subareaMapModal.hidden = true; });
 
 // --- Sticky header height (used to offset the sticky table header / sidebar so they don't sit under the sticky site header) ---
 const siteHeader = document.getElementById("site-header");
