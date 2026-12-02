@@ -14,7 +14,7 @@
 // of the page itself, so the snapshot is always of exactly the request the page makes,
 // and the page refuses a snapshot whose URL isn't its own.
 //
-//   node scripts/fetch-forecast.mjs --html grampians-boulders.html --out data/forecast.json \
+//   node scripts/fetch-forecast.mjs --html index.html --out data/forecast.json \
 //        [--carry-forward https://vietcowboy.github.io/Outdoors/data/forecast.json] [--strict]
 //
 // It never fails the deploy over the forecast (unless --strict): if nothing can be

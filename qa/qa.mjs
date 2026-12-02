@@ -34,7 +34,7 @@ import { promises as dns } from "node:dns";
 import { requestFromPage, melbourneToday, serversElsewhere, viaIp } from "../scripts/fetch-forecast.mjs";
 
 const REPO = path.resolve(import.meta.dirname, "..");
-const PAGE = "grampians-boulders.html";
+const PAGE = "index.html";
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 // Every port is assigned by the OS (listen on 0; Chrome on --remote-debugging-port=0), so
 // several copies of this suite — and its parallel chains — can never collide.

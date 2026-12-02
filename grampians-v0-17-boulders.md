@@ -2,7 +2,7 @@
 
 Compiled from theCrag.com. Grades are V-scale, stars are theCrag's quality rating. Only 2-3 star (quality) problems are listed — 1-star/unrated problems were left out, except for the V15 testpieces below (extremely rare ascents, so star data isn't reliably populated on theCrag).
 
-For a filterable, slider-based view with an interactive map, open [grampians-boulders.html](grampians-boulders.html) in a browser.
+For a filterable, slider-based view with an interactive map, open [Cragify](index.html) in a browser.
 
 ## No V16 or V17 in the Grampians
 

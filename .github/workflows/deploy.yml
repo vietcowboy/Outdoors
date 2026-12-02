@@ -53,7 +53,7 @@ jobs:
         # other static file. Not committed: it's in .gitignore.
         run: >
           node scripts/fetch-forecast.mjs
-          --html grampians-boulders.html
+          --html index.html
           --out data/forecast.json
           --carry-forward https://vietcowboy.github.io/Outdoors/data/forecast.json
       - name: Build with Jekyll

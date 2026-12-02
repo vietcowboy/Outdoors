@@ -7,7 +7,7 @@ the field, and that the page can never end up blank, frozen, or stuck on a loadi
 ```sh
 node qa/qa.mjs                    # everything (~2–3 minutes, several browsers at once)
 node qa/qa.mjs midnight           # only scenarios whose name contains "midnight"
-node qa/qa.mjs --target https://vietcowboy.github.io/Outdoors/grampians-boulders.html
+node qa/qa.mjs --target https://vietcowboy.github.io/Outdoors/
                                   # smoke-test the deployed site, incl. Open-Meteo stalled
 JOBS=1 node qa/qa.mjs             # one browser at a time
 KEEP=1 node qa/qa.mjs             # keep the browser profiles for inspection

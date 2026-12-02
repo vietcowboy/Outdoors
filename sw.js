@@ -16,7 +16,7 @@
 // browsing) or broken, every request simply goes to the network as normal.
 
 const WEATHER_CACHE = "cragify-weather-v3";
-const SHELL_CACHE = "cragify-shell-v1";
+const SHELL_CACHE = "cragify-shell-v2";
 // Only our own caches are ever deleted. CacheStorage belongs to the whole origin — every
 // GitHub Pages project under vietcowboy.github.io shares it — so "delete everything that
 // isn't the current cache" would delete other sites' caches too.
@@ -38,7 +38,7 @@ const WARM_SKIP_MS = 10 * 60 * 1000;
 const inScope = (path) => new URL(path, self.registration.scope).href;
 const SNAPSHOT_URL = inScope("data/forecast.json");
 const SHELL_URLS = [
-  inScope("grampians-boulders.html"),
+  inScope(""),
   inScope("vendor/leaflet/leaflet.js"),
   inScope("vendor/leaflet/leaflet.css"),
 ];
