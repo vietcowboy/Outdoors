@@ -657,6 +657,10 @@
   .wx-bars { touch-action: pan-y; }
   .hour-scrub-time { font-size: 0.85rem; }
   .hour-scrub-heat { margin-top: 0.15rem; }
+  .subarea-map-btn { font: inherit; font-size: 0.72rem; margin-top: 4px; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--link); cursor: pointer; }
+  .subarea-map-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .sm-body { max-height: 75vh; overflow: auto; }
+  .sm-body img { display: block; width: 100%; height: auto; margin: 0 0 12px; background: #fff; border-radius: 6px; }
   .photo-climbs { margin-top: 10px; max-height: 30vh; overflow: auto; font-size: 0.8rem; }
   .photo-climbs table { width: 100%; border-collapse: collapse; }
   .photo-climbs th, .photo-climbs td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
@@ -1519,6 +1523,12 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="subarea-map-modal" hidden>
+    <div class="modal-box modal-wide" role="dialog" aria-modal="true" aria-labelledby="sm-title">
+      <div class="modal-header"><strong id="sm-title"></strong><button type="button" class="modal-close" id="sm-close" aria-label="Close map">×</button></div>
+      <div class="sm-body" id="sm-body"></div>
+    </div>
+  </div>
   <div class="modal-overlay" id="photo-modal" hidden>
     <div class="modal-box photo-box" role="dialog" aria-modal="true" aria-labelledby="photo-title">
       <div class="modal-header"><strong id="photo-title"></strong><button type="button" class="modal-close" id="photo-close" aria-label="Close photo">×</button></div>
@@ -5110,7 +5120,7 @@ function render() {
             <span>${b.area}</span>
             ${areaHasPin ? pinButton(b.area) : ""}
           </div>
-          ${b.boulder ? `<div class="boulder-cell-inner"><span class="subarea-name">${b.boulder}</span>${boulderHasPin ? pinButton(b.boulder) : ""}</div>` : ""}
+          ${b.boulder ? `<div class="boulder-cell-inner"><span class="subarea-name">${b.boulder}</span>${boulderHasPin ? pinButton(b.boulder) : ""}</div>${SUBAREA_MAPS[b.area + "|" + b.boulder] ? `<button type="button" class="subarea-map-btn" data-key="${escHtml(b.area + "|" + b.boulder)}">Map</button>` : ""}` : ""}
           ${CLOSED_AREAS.includes(b.area) ? `<button type="button" class="closed-tag check-access-tag" data-url="${b.url}">CHECK ACCESS</button>` : ""}
         </div>
       </td>
@@ -5119,8 +5129,26 @@ function render() {
   }).join("");
 }
 
+// Traced guidebook maps (maps/*.svg), keyed by "Area|Sub-area". A map that covers several sub-areas appears under each.
+const SUBAREA_MAPS = {"Amnesty|Upper Gun Buttress":["maps/andersens-01.svg"],"Amnesty|Gun Buttress Boulder":["maps/andersens-01.svg"],"Andersens|Left Main":["maps/andersens-01.svg","maps/andersens-03.svg"],"Andersens|Clicke":["maps/andersens-02.svg","maps/andersens-05.svg"],"Andersens|Lower Clicke":["maps/andersens-02.svg","maps/andersens-04.svg"],"Andersens|Right Main":["maps/andersens-02.svg","maps/andersens-03.svg"],"Legoland|Legoland":["maps/legoland-01.svg"],"Sandanista|Sandanista Wall":["maps/sandanista-01.svg"],"Sandanista|Malapropism Boulder":["maps/sandanista-01.svg"],"Hollow Mountain Cave|Hollow Mountain Cave":["maps/hollow-mountain-cave-01.svg","maps/hollow-mountain-cave-02.svg"],"Hollow Mountain Cave|Kindergarten":["maps/hollow-mountain-cave-01.svg","maps/hollow-mountain-cave-02.svg"],"Loopeys|Loopeys":["maps/loopeys-01.svg"],"Loopeys|Overlooked Wall":["maps/loopeys-01.svg"]};
 updateTrackFill();
 render();
+
+const subareaMapModal = document.getElementById("subarea-map-modal");
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".subarea-map-btn");
+  if (btn) {
+    e.stopPropagation();
+    const key = btn.dataset.key;
+    document.getElementById("sm-title").textContent = key.replace("|", " · ");
+    document.getElementById("sm-body").innerHTML = (SUBAREA_MAPS[key] || []).map(src => `<img src="${src}" alt="Map of ${escHtml(key.split("|")[1])}">`).join("");
+    subareaMapModal.hidden = false;
+    return;
+  }
+  if (e.target === subareaMapModal) subareaMapModal.hidden = true;
+});
+document.getElementById("sm-close").addEventListener("click", () => { subareaMapModal.hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") subareaMapModal.hidden = true; });
 
 
 // --- Sticky header height (used to offset the sticky table header / sidebar so they don't sit under the sticky site header) ---
