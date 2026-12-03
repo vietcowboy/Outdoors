@@ -657,8 +657,7 @@
   .wx-bars { touch-action: pan-y; }
   .hour-scrub-time { font-size: 0.85rem; }
   .hour-scrub-heat { margin-top: 0.15rem; }
-  .subarea-map-btn { font: inherit; font-size: 0.72rem; margin-top: 4px; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--link); cursor: pointer; }
-  .subarea-map-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .map-btn { margin-left: 0.3rem; }
   .sm-body { max-height: 75vh; overflow: auto; }
   .sm-body img { display: block; width: 100%; height: auto; margin: 0 0 12px; background: #fff; border-radius: 6px; }
   .photo-climbs { margin-top: 10px; max-height: 30vh; overflow: auto; font-size: 0.8rem; }
@@ -5120,7 +5119,7 @@ function render() {
             <span>${b.area}</span>
             ${areaHasPin ? pinButton(b.area) : ""}
           </div>
-          ${b.boulder ? `<div class="boulder-cell-inner"><span class="subarea-name">${b.boulder}</span>${boulderHasPin ? pinButton(b.boulder) : ""}</div>${SUBAREA_MAPS[b.area + "|" + b.boulder] ? `<button type="button" class="subarea-map-btn" data-key="${escHtml(b.area + "|" + b.boulder)}">Map</button>` : ""}` : ""}
+          ${b.boulder ? `<div class="boulder-cell-inner"><span class="subarea-name">${b.boulder}</span>${boulderHasPin ? pinButton(b.boulder) : ""}</div>${SUBAREA_MAPS[b.area + "|" + b.boulder] ? `<button type="button" class="photo-btn map-btn" data-key="${escHtml(b.area + "|" + b.boulder)}" aria-label="Show map of ${escHtml(b.boulder)}" title="Show map"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>` : ""}` : ""}
           ${CLOSED_AREAS.includes(b.area) ? `<button type="button" class="closed-tag check-access-tag" data-url="${b.url}">CHECK ACCESS</button>` : ""}
         </div>
       </td>
@@ -5136,7 +5135,7 @@ render();
 
 const subareaMapModal = document.getElementById("subarea-map-modal");
 document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".subarea-map-btn");
+  const btn = e.target.closest(".map-btn");
   if (btn) {
     e.stopPropagation();
     const key = btn.dataset.key;
