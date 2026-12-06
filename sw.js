@@ -16,7 +16,7 @@
 // browsing) or broken, every request simply goes to the network as normal.
 
 const WEATHER_CACHE = "cragify-weather-v3";
-const SHELL_CACHE = "cragify-shell-v2";
+const SHELL_CACHE = "cragify-shell-v3";
 // Only our own caches are ever deleted. CacheStorage belongs to the whole origin — every
 // GitHub Pages project under vietcowboy.github.io shares it — so "delete everything that
 // isn't the current cache" would delete other sites' caches too.
