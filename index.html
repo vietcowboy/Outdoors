@@ -2204,7 +2204,7 @@ function wxDayBody(day, showDate = true, dayChip = "") {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8h11a2.5 2.5 0 1 0-2.1-3.9M3 12h14a2.5 2.5 0 1 1-2.1 3.9M3 16h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>${day.wind == null ? "–" : `${Math.round(day.wind)} km/h`}</span>
       </div>`;
-  const glance = `<div class="wx-glance"><span class="wx-glance-summary">${iconHtml}${wxPunchySummary(day)}</span><div class="wx-glance-row">${rainHtml}${windHtml}</div></div>`;
+  const glance = `<div class="wx-glance"><span class="wx-glance-summary">${iconHtml}${wxPunchySummary(day)}</span><div class="wx-glance-row">${rainHtml}</div>${windHtml}</div>`;
   const dateLine = showDate
     ? `<div class="wx-date">${dayChip}${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> <span class="wx-date-dot">&middot;</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span><span class="wx-date-temp">${tempHtml}</span></div>`
     : "";
