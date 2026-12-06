@@ -692,7 +692,7 @@
   .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .wx-date > * { flex-shrink: 0; }
   .wx-date-temp { padding: 0 0.6rem; font-weight: 700; color: var(--text); }
-  .wx-glance { position: absolute; top: calc(0.75rem + 16px); left: 16px; z-index: 6; display: flex; gap: 0.6rem; align-items: center; font-size: 0.64rem; background: none; pointer-events: none; }
+  .wx-glance { position: absolute; top: 8px; left: 8px; z-index: 6; display: flex; gap: 0.6rem; align-items: center; font-size: 0.64rem; background: none; pointer-events: none; }
   .wx-glance .wx-rain-text strong, .wx-glance .wx-wind, .wx-glance .wx-rain-text span { font-size: 0.64rem; }
   .wx-glance svg { width: 10px; height: 10px; }
   .wx-date-dot { opacity: 0.5; }
@@ -2081,7 +2081,7 @@ function wxTempLine(hours) {
   return svg + dots + labels;
 }
 
-function wxHourly(day) {
+function wxHourly(day, glance = "") {
   if (!day.hours.length) return '<p class="wx-hourly-empty">No hourly forecast for this day.</p>';
   const peak = Math.max(1, ...day.hours.map(h => h.mm));
   const step = peak <= 2 ? 1 : peak <= 4 ? 2 : peak <= 10 ? 5 : Math.ceil(peak / 20) * 10;
@@ -2091,7 +2091,7 @@ function wxHourly(day) {
   const yAxis = `<div class="wx-y">${ticks.map(v => `<span style="bottom:${(v / max) * 100}%">${v}</span>`).join("")}</div>`;
   const grid = ticks.map(v => `<i style="bottom:${(v / max) * 100}%"></i>`).join("");
   const rainLabels = `<div class="wx-rain-labels" aria-hidden="true">${day.hours.map((h, k) => h.mm >= 0.1 ? `<span data-i3="${k % 3}" style="left:${((k + 0.5) / day.hours.length * 100).toFixed(2)}%">${h.mm.toFixed(1)}</span>` : "").join("")}</div>`;
-  return `<div class="wx-chart">${yAxis}<div class="wx-bars" role="img" aria-label="Hourly rainfall and temperature">${wxCondBand(day.hours)}${wxHeatOverlay(day.hours)}${grid}${day.hours.map((h, k) => {
+  return `<div class="wx-chart">${yAxis}<div class="wx-bars" role="img" aria-label="Hourly rainfall and temperature">${glance}${wxCondBand(day.hours)}${wxHeatOverlay(day.hours)}${grid}${day.hours.map((h, k) => {
     const pct = h.mm < 0.1 ? 0 : Math.max(6, (h.mm / max) * 100);
     const tip = `${wxHourLabel(h.hour)}: ${h.mm < 0.1 ? "0" : h.mm.toFixed(1)} mm, ${Math.round(h.prob)}% chance${h.temp != null ? `, ${Math.round(h.temp)}°` : ""}`;
     return `<div class="wx-bar" data-i3="${k % 3}" title="${tip}"><span style="height:${pct}%;opacity:${(0.35 + 0.65 * h.prob / 100).toFixed(2)}"></span></div>`;
@@ -2207,7 +2207,7 @@ function wxDayBody(day, showDate = true, dayChip = "") {
   // The day card: the date line (with min/max at its right); the rain and wind readings sit
   // in the top-left of the hourly chart. A card without a date line keeps everything in the summary.
   if (showDate) return `${dateLine}
-    <div class="wx-hourly" data-wx-date="${day.date}">${glance}${wxHourly(day)}</div>`;
+    <div class="wx-hourly" data-wx-date="${day.date}">${wxHourly(day, glance)}</div>`;
   return `${dateLine}
     <div class="wx-summary">
       <div class="wx-temp">${iconHtml}${tempHtml}</div>
