@@ -616,7 +616,7 @@
   .wx-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 24px; }
   .wx-day-row { width: 100%; }
   /* Tapping/hovering the chart opens the climbing-conditions breakdown. */
-  .wx-hourly { padding: 0.5rem 0 0.1rem; cursor: pointer; }
+  .wx-hourly { padding: 0.5rem 0 0.1rem; cursor: pointer; position: relative; }
   .wx-chart { display: flex; gap: 0.2rem; margin-top: 0.8rem; margin-bottom: 1.4rem; }
   .wx-y { position: relative; width: 0.85rem; height: 6rem; font-size: 0.62rem; color: var(--muted); }
   .wx-y span { position: absolute; right: 0; transform: translateY(50%); line-height: 1; }
@@ -689,7 +689,10 @@
   .wx-axis-labels { position: absolute; left: 0; right: 0; top: 100%; margin-top: 0.25rem; height: 0.9rem; pointer-events: none; }
   .wx-axis-labels span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
   .modal-box p.wx-hourly-empty { font-size: 0.72rem; margin: 0.35rem 0 0; color: var(--muted); }
-  .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; }
+  .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .wx-date > * { flex-shrink: 0; }
+  .wx-date-temp { margin-left: auto; padding-left: 0.75rem; font-weight: 700; color: var(--text); }
+  .wx-glance { position: absolute; top: calc(0.8rem + 4px); left: 6px; z-index: 6; display: flex; gap: 0.75rem; align-items: center; padding: 0.15rem 0.45rem; border-radius: 6px; background: var(--panel); pointer-events: none; }
   .wx-date-dot { opacity: 0.5; }
   .wx-date-chip { background: var(--date-chip-bg); color: var(--date-chip-text); font-weight: 400; padding: 0.15rem 0.5rem; border-radius: 5px; margin-right: 0.5rem; }
   .wx-date-day { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -2186,20 +2189,28 @@ function wxDayBody(day, showDate = true, dayChip = "") {
   // render as 0°, and a null rain total as "0 mm".
   const rainText = day.rain == null ? "–" : `${day.rain < 0.1 ? "0" : day.rain < 10 ? day.rain.toFixed(1) : Math.round(day.rain)} mm`;
   const iconHtml = `<div class="wx-icon" title="${desc}"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="${desc}">${WX_ICONS[icon]}</svg></div>`;
-  const dateLine = showDate
-    ? `<div class="wx-date">${dayChip}${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> <span class="wx-date-dot">&middot;</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span>${iconHtml}<span class="wx-date-summary">${wxPunchySummary(day)}</span></div>`
-    : "";
-  return `${dateLine}
-    <div class="wx-summary">
-      <div class="wx-temp">${showDate ? "" : iconHtml}<span class="wx-temp-range"><span class="wx-tmin">${wxDeg(day.tmin)}</span><span class="wx-tsep">-</span><span class="wx-tmax">${wxDeg(day.tmax)}</span></span></div>
-      <div class="wx-rain${day.rain >= 0.5 ? " is-wet" : ""}${day.rain > 0 ? " has-rain" : ""}">
+  const tempHtml = `<span class="wx-temp-range"><span class="wx-tmin">${wxDeg(day.tmin)}</span><span class="wx-tsep">-</span><span class="wx-tmax">${wxDeg(day.tmax)}</span></span>`;
+  const rainHtml = `<div class="wx-rain${day.rain >= 0.5 ? " is-wet" : ""}${day.rain > 0 ? " has-rain" : ""}">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5s7 7.8 7 12.5a7 7 0 1 1-14 0C5 10.3 12 2.5 12 2.5Z" fill="currentColor"/></svg>
         <span class="wx-rain-text"><strong>${rainText}</strong>${day.prob == null ? "" : `<span>(${Math.round(day.prob)}%)</span>`}</span>
-      </div>
-      <div class="wx-wind">
+      </div>`;
+  const windHtml = `<div class="wx-wind">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8h11a2.5 2.5 0 1 0-2.1-3.9M3 12h14a2.5 2.5 0 1 1-2.1 3.9M3 16h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>${day.wind == null ? "–" : `${Math.round(day.wind)} km/h`}</span>
-      </div>
+      </div>`;
+  const glance = `<div class="wx-glance">${rainHtml}${windHtml}</div>`;
+  const dateLine = showDate
+    ? `<div class="wx-date">${dayChip}${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> <span class="wx-date-dot">&middot;</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span>${iconHtml}<span class="wx-date-summary">${wxPunchySummary(day)}</span><span class="wx-date-temp">${tempHtml}</span></div>`
+    : "";
+  // The day card: the date line (with min/max at its right); the rain and wind readings sit
+  // in the top-left of the hourly chart. A card without a date line keeps everything in the summary.
+  if (showDate) return `${dateLine}
+    <div class="wx-hourly" data-wx-date="${day.date}">${glance}${wxHourly(day)}</div>`;
+  return `${dateLine}
+    <div class="wx-summary">
+      <div class="wx-temp">${iconHtml}${tempHtml}</div>
+      ${rainHtml}
+      ${windHtml}
       </div>
       <div class="wx-hourly" data-wx-date="${day.date}">${wxHourly(day)}</div>`;
 }
