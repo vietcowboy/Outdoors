@@ -691,8 +691,10 @@
   .modal-box p.wx-hourly-empty { font-size: 0.72rem; margin: 0.35rem 0 0; color: var(--muted); }
   .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .wx-date > * { flex-shrink: 0; }
-  .wx-date-temp { margin-left: auto; padding-left: 0.75rem; font-weight: 700; color: var(--text); }
-  .wx-glance { position: absolute; top: calc(0.8rem + 4px); left: 6px; z-index: 6; display: flex; gap: 0.75rem; align-items: center; padding: 0.15rem 0.45rem; border-radius: 6px; background: var(--panel); pointer-events: none; }
+  .wx-date-temp { padding: 0 0.6rem; font-weight: 700; color: var(--text); }
+  .wx-glance { position: absolute; top: calc(0.8rem + 8px); left: 8px; z-index: 6; display: flex; gap: 0.6rem; align-items: center; font-size: 0.64rem; background: none; pointer-events: none; }
+  .wx-glance .wx-rain-text strong, .wx-glance .wx-wind, .wx-glance .wx-rain-text span { font-size: 0.64rem; }
+  .wx-glance svg { width: 10px; height: 10px; }
   .wx-date-dot { opacity: 0.5; }
   .wx-date-chip { background: var(--date-chip-bg); color: var(--date-chip-text); font-weight: 400; padding: 0.15rem 0.5rem; border-radius: 5px; margin-right: 0.5rem; }
   .wx-date-day { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -2200,7 +2202,7 @@ function wxDayBody(day, showDate = true, dayChip = "") {
       </div>`;
   const glance = `<div class="wx-glance">${rainHtml}${windHtml}</div>`;
   const dateLine = showDate
-    ? `<div class="wx-date">${dayChip}${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> <span class="wx-date-dot">&middot;</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span>${iconHtml}<span class="wx-date-summary">${wxPunchySummary(day)}</span><span class="wx-date-temp">${tempHtml}</span></div>`
+    ? `<div class="wx-date">${dayChip}${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> <span class="wx-date-dot">&middot;</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span><span class="wx-date-temp">${tempHtml}</span>${iconHtml}<span class="wx-date-summary">${wxPunchySummary(day)}</span></div>`
     : "";
   // The day card: the date line (with min/max at its right); the rain and wind readings sit
   // in the top-left of the hourly chart. A card without a date line keeps everything in the summary.
