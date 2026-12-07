@@ -2710,6 +2710,7 @@ if (wxHoverPointer) {
     const k = chart ? scrubHourAt(chart, e.clientX) : -1;
     if (k < 0) { hideHourHover(); return; }
     showHourScrub(chart, k, e.clientX, e.clientY, true);
+    setWxPressing(true, chart);
   });
   wxBody.addEventListener("mouseleave", hideHourHover);
 }
