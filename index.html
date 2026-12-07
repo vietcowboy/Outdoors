@@ -602,8 +602,8 @@
   /* Week break: a full-width rule with the week's name set into the middle of it. */
   /* 20px of padding, not 32: the day list's own 12px flex gap sits outside it, so
      this is what leaves 32px of clear space between the rule and the cards. */
-  .wx-week-divider { display: flex; align-items: center; gap: 12px; margin: 0; padding: 20px 0; font-size: 0.8rem; font-weight: 700; color: var(--text); }
-  .wx-week-divider::before, .wx-week-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .wx-week-divider { display: flex; align-items: center; justify-content: center; margin: 0; padding: 10px 0; }
+  .wx-week-divider > span { display: block; width: 100%; padding: 6px 12px; border-radius: 8px; background: #cfeedb; color: #1f2320; font-size: 0.85rem; font-weight: 700; text-align: center; }
   .wx-day {
     position: relative;
     padding: 8px; 
