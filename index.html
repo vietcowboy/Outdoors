@@ -776,6 +776,7 @@
     border: none; padding: 0; cursor: pointer; text-decoration: underline; }
   @media (max-width: 480px) {
     .wx-axis-labels span:first-child { display: none; }
+    .wx-temp-labels span[data-first] { display: none; }
     .modal-box.weather-box { padding: 1rem; }
     .wx-day { font-size: 0.74rem; }
     .wx-summary { gap: 0.4rem 24px; }
@@ -2081,10 +2082,10 @@ function wxTempLine(hours) {
   // both stay legible instead of overlapping.
   const RAIN_LABEL_ZONE = 82;
   const CLEAR_OF_RAIN = 70;
-  const labels = `<div class="wx-temp-labels" aria-hidden="true">${pts.filter(p => p.idx !== 0).map(p => {
+  const labels = `<div class="wx-temp-labels" aria-hidden="true">${pts.map(p => {
     const collides = hours[p.idx].mm >= 0.1 && p.y > RAIN_LABEL_ZONE;
     const labelY = collides ? Math.min(p.y, CLEAR_OF_RAIN) : p.y;
-    return `<span data-i3="${p.idx % 3}" style="left:${p.x.toFixed(2)}%;top:${labelY.toFixed(2)}%">${Math.round(p.temp)}°</span>`;
+    return `<span data-i3="${p.idx % 3}"${p.idx === 0 ? " data-first" : ""} style="left:${p.x.toFixed(2)}%;top:${labelY.toFixed(2)}%">${Math.round(p.temp)}°</span>`;
   }).join("")}</div>`;
   return svg + dots + labels;
 }
