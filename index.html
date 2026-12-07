@@ -620,7 +620,6 @@
   .wx-chart { display: flex; gap: 0.2rem; margin-top: 0.5rem; margin-bottom: 1rem; }
   .wx-y { position: relative; width: 0.85rem; height: 6rem; font-size: 0.62rem; color: var(--muted); }
   .wx-y span { position: absolute; right: 0; transform: translateY(50%); line-height: 1; }
-  .wx-y .wx-y-unit { bottom: 100%; transform: none; margin-bottom: 2px; }
   /* No gap between the 24 hour columns: hour k is exactly the (k + 0.5) / 24 point across the chart,
      which is where the hour line, the wash, the stripes and the time labels are all placed. */
   .wx-bars { position: relative; flex: 1; display: flex; align-items: flex-end; gap: 0; height: 6rem; border-bottom: 1px solid var(--border); }
@@ -2096,7 +2095,7 @@ function wxHourly(day, glance = "") {
   const max = Math.max(2, Math.ceil(peak / step) * step);
   const ticks = [];
   for (let v = max; v >= 0; v -= step) ticks.push(v);
-  const yAxis = `<div class="wx-y"><span class="wx-y-unit">mm</span>${ticks.map(v => `<span style="bottom:${(v / max) * 100}%">${v}</span>`).join("")}</div>`;
+  const yAxis = `<div class="wx-y">${ticks.map(v => `<span style="bottom:${(v / max) * 100}%">${v}mm</span>`).join("")}</div>`;
   const grid = ticks.map(v => `<i style="bottom:${(v / max) * 100}%"></i>`).join("");
   const rainLabels = `<div class="wx-rain-labels" aria-hidden="true">${day.hours.map((h, k) => h.mm >= 0.1 ? `<span data-i3="${k % 3}" style="left:${((k + 0.5) / day.hours.length * 100).toFixed(2)}%">${h.mm.toFixed(1)}</span>` : "").join("")}</div>`;
   return `<div class="wx-chart">${yAxis}<div class="wx-bars" role="img" aria-label="Hourly rainfall and temperature">${glance}${wxCondBand(day.hours)}${wxHeatOverlay(day.hours)}${grid}${day.hours.map((h, k) => {
