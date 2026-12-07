@@ -693,7 +693,9 @@
   .modal-box p.wx-hourly-empty { font-size: 0.72rem; margin: 0.35rem 0 0; color: var(--muted); }
   .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .wx-date > * { flex-shrink: 0; }
-  .wx-hourly > .wx-day-slot { position: absolute; top: calc(0.75rem + 8px); right: 8px; z-index: 6; pointer-events: none; }
+  .wx-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .wx-topbar + .wx-chart { margin-top: 0; }
+  .wx-topbar .wx-day-slot { position: static; }
   .wx-day-slot .wx-day-chip { margin-right: 0; }
   .wx-day > .wx-hourly, .wx-day > .wx-date { position: relative; }
   .wx-day > .wx-date { padding-right: 5.5rem; }
@@ -2226,10 +2228,11 @@ function wxDayBody(day, showDate = true, dayChip = "") {
   // the wash, one above the other. Days with no date line keep the old summary layout.
   const tempChip = `<span class="wx-temp-chip"><span class="wx-tmin">${wxDeg(day.tmin)}</span><span class="wx-tmax">${wxDeg(day.tmax)}</span></span>`;
   const dateChip = `${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> <span class="wx-date-dot">&middot;</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span>`;
-  const overlay = `<div class="wx-overlay"><div class="wx-overlay-top">${dateChip}${tempChip}</div>${glance}</div>`;
+  const overlay = `<div class="wx-overlay">${glance}</div>`;
   // Today / Tomorrow sits fixed in the top right of the wash.
   const slot = dayChip ? `<span class="wx-day-slot">${dayChip}</span>` : "";
-  if (showDate) return `<div class="wx-hourly" data-wx-date="${day.date}">${slot}${wxHourly(day, overlay)}</div>`;
+  const topbar = `<div class="wx-topbar"><div class="wx-overlay-top">${dateChip}${tempChip}</div>${slot}</div>`;
+  if (showDate) return `<div class="wx-hourly" data-wx-date="${day.date}">${topbar}${wxHourly(day, overlay)}</div>`;
   return `<div class="wx-summary">
       <div class="wx-temp">${iconHtml}${tempHtml}</div>
       ${rainHtml}
