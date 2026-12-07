@@ -605,7 +605,7 @@
   .wx-week-divider { display: flex; align-items: center; gap: 12px; margin: 0; padding: 20px 0; font-size: 0.8rem; font-weight: 700; color: var(--text); }
   .wx-week-divider::before, .wx-week-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
   .wx-day {
-    padding: 0.9rem;
+    padding: 0.9rem 0.9rem 0.9rem 15px; /* with the 1px border, the y-axis labels sit 16px from the card edge */
     border-radius: 10px;
     background: var(--card);
     border: 1px solid var(--border);
@@ -618,7 +618,7 @@
   /* Tapping/hovering the chart opens the climbing-conditions breakdown. */
   .wx-hourly { padding: 0.25rem 0 0.1rem; cursor: pointer; position: relative; }
   .wx-chart { display: flex; gap: 0.2rem; margin-top: 0.5rem; margin-bottom: 1rem; }
-  .wx-y { position: relative; width: 0.85rem; height: 6rem; font-size: 0.62rem; color: var(--muted); }
+  .wx-y { position: relative; width: 1.9rem; height: 6rem; font-size: 0.62rem; color: var(--muted); }
   .wx-y span { position: absolute; right: 0; transform: translateY(50%); line-height: 1; }
   /* No gap between the 24 hour columns: hour k is exactly the (k + 0.5) / 24 point across the chart,
      which is where the hour line, the wash, the stripes and the time labels are all placed. */
