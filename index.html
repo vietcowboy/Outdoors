@@ -689,6 +689,7 @@
   .wx-rain-labels > span { position: absolute; bottom: 2px; text-align: center; transform: translateX(-50%); font-size: 0.5rem; font-weight: 600; color: var(--on-accent); background: var(--link); line-height: 1; white-space: nowrap; letter-spacing: -0.02em; padding: 1px 3px; border-radius: 3px; }
   /* Time labels sit under the chart, each centred on its hour. */
   .wx-axis-labels { position: absolute; left: 0; right: 0; top: 100%; margin-top: 0.25rem; height: 0.9rem; pointer-events: none; }
+  .wx-axis-labels .wx-axis-end { transform: translateX(-100%); }
   .wx-axis-labels span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
   .modal-box p.wx-hourly-empty { font-size: 0.72rem; margin: 0.35rem 0 0; color: var(--muted); }
   .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
@@ -789,7 +790,7 @@
   .wx-retry { font: inherit; font-size: 0.72rem; color: var(--link); background: none;
     border: none; padding: 0; cursor: pointer; text-decoration: underline; }
   @media (max-width: 480px) {
-    .wx-axis-labels span:first-child { display: none; }
+    .wx-axis-labels span:first-child, .wx-axis-labels .wx-axis-end { display: none; }
     .wx-temp-labels span[data-i3][data-first] { display: none; }
     .modal-box.weather-box { padding: 1rem; }
     .wx-day { font-size: 0.74rem; }
@@ -2120,7 +2121,7 @@ function wxHourly(day, glance = "") {
     const pct = h.mm < 0.1 ? 0 : Math.max(6, (h.mm / max) * 100);
     const tip = `${wxHourLabel(h.hour)}: ${h.mm < 0.1 ? "0" : h.mm.toFixed(1)} mm, ${Math.round(h.prob)}% chance${h.temp != null ? `, ${Math.round(h.temp)}°` : ""}`;
     return `<div class="wx-bar" data-i3="${k % 3}" title="${tip}"><span style="height:${pct}%;opacity:${(0.35 + 0.65 * h.prob / 100).toFixed(2)}"></span></div>`;
-  }).join("")}${wxTempLine(day.hours)}${rainLabels}<div class="wx-axis-labels" aria-hidden="true">${[0, 3, 6, 9, 12, 15, 18, 21].map(h => `<span style="left:${((h + 0.5) / 24 * 100).toFixed(3)}%">${wxHourLabel(h)}</span>`).join("")}</div></div></div>`;
+  }).join("")}${wxTempLine(day.hours)}${rainLabels}<div class="wx-axis-labels" aria-hidden="true">${[0, 3, 6, 9, 12, 15, 18, 21].map(h => `<span style="left:${((h + 0.5) / 24 * 100).toFixed(3)}%">${wxHourLabel(h)}</span>`).join("")}<span class="wx-axis-end" style="left:100%">${wxHourLabel(0)}</span></div></div></div>`;
 }
 
 // --- Victorian public holidays ---
