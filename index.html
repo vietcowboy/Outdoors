@@ -694,6 +694,8 @@
   .wx-date > * { flex-shrink: 0; }
   .wx-date-temp { padding: 0 0.6rem; font-weight: 700; color: var(--text); }
   .wx-glance { position: absolute; top: 8px; left: 8px; z-index: 6; display: flex; gap: 0.6rem; align-items: center; font-size: 0.64rem; padding: 3px 7px; border-radius: 6px; background: #1f3d2a; color: #f3f1ea; pointer-events: none; }
+  .wx-glance { transition: opacity 0.3s ease; }
+  body.wx-pressing .wx-glance { opacity: 0.1; }
   .wx-glance { flex-direction: column; align-items: flex-start; gap: 3px; }
   .wx-glance-row { display: flex; gap: 0.6rem; align-items: center; }
   .wx-glance-summary { display: flex; align-items: center; gap: 4px; font-weight: 700; }
@@ -2649,6 +2651,7 @@ document.addEventListener("touchstart", (e) => {
   // vertical scroll, the tooltip is dropped and the page scrolls as normal (see touchmove).
   const start = { date: chart.dataset.wxDate, x: t.clientX, y: t.clientY, committed: false, scrolled: false };
   scrub = start;
+  setWxPressing(true);
   const c = chart;
   const k = scrubHourAt(c, t.clientX);
   if (k >= 0) {
@@ -2676,20 +2679,24 @@ document.addEventListener("touchmove", (e) => {
   else hideHourHover();
 }, { passive: false });
 
+function setWxPressing(on) { document.body.classList.toggle("wx-pressing", on); }
 function endTouch() {
   scrub = null;
+  setWxPressing(false);
   if (wxRenderDeferred) { wxRenderDeferred = false; wxSafeRender(); }
 }
 
 function cancelTouch() {
   if (scrub) clearTimeout(scrub.timer);
   scrub = null;
+  setWxPressing(false);
   if (wxRenderDeferred) { wxRenderDeferred = false; wxSafeRender(); }
 }
 
 // On a desktop with a mouse: the same hourly breakdown, following the pointer across the wash.
 const wxHoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 function hideHourHover() {
+  setWxPressing(false);
   hourScrub.hidden = true;
   hourLine.hidden = true;
 }
