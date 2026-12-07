@@ -693,7 +693,7 @@
   .modal-box p.wx-hourly-empty { font-size: 0.72rem; margin: 0.35rem 0 0; color: var(--muted); }
   .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .wx-date > * { flex-shrink: 0; }
-  .wx-hourly > .wx-day-slot { position: absolute; top: 8px; right: 8px; z-index: 6; pointer-events: none; }
+  .wx-hourly > .wx-day-slot { position: absolute; top: calc(0.75rem + 8px); right: 8px; z-index: 6; pointer-events: none; }
   .wx-day-slot .wx-day-chip { margin-right: 0; }
   .wx-day > .wx-hourly, .wx-day > .wx-date { position: relative; }
   .wx-day > .wx-date { padding-right: 5.5rem; }
@@ -701,7 +701,7 @@
   .wx-overlay { position: absolute; top: 8px; left: 8px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
   .wx-overlay-top { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .wx-overlay .wx-date-chip { margin-right: 0; font-size: 0.7rem; }
-  .wx-temp-chip { display: inline-flex; align-items: center; gap: 16px; padding: 2px 9px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #1f2320; background: linear-gradient(90deg, #8fb8ea 0%, #e89a9a 100%); }
+  .wx-temp-chip { display: inline-flex; align-items: center; gap: 16px; padding: 2px 9px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #1f2320; background: linear-gradient(90deg, #c4dcf8 0%, #f6cccc 100%); }
   .wx-temp-chip .wx-tmin, .wx-temp-chip .wx-tmax { background: none; color: inherit; padding: 0; }
   .wx-glance { position: relative; display: flex; gap: 0.6rem; align-items: center; font-size: 0.64rem; padding: 3px 7px; border-radius: 6px; background: #1f3d2a; color: #f3f1ea; pointer-events: none; }
   .wx-glance { transition: opacity 0.3s ease; }
