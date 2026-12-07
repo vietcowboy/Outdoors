@@ -703,7 +703,7 @@
   .wx-overlay { position: absolute; top: 8px; left: 8px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
   .wx-overlay-top { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .wx-overlay .wx-date-chip { margin-right: 0; font-size: 0.7rem; }
-  .wx-temp-chip { display: inline-flex; align-items: center; gap: 16px; padding: 2px 9px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #1f2320; background: linear-gradient(90deg, #c4dcf8 0%, #f6cccc 100%); }
+  .wx-temp-chip { display: inline-flex; align-items: center; gap: 16px; padding: 2px 9px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: #1f2320; background: linear-gradient(90deg, #7fa8d8 0%, #e09090 100%); }
   .wx-temp-chip .wx-tmin, .wx-temp-chip .wx-tmax { background: none; color: inherit; padding: 0; }
   .wx-glance { position: relative; display: flex; gap: 0.6rem; align-items: center; font-size: 0.64rem; padding: 3px 7px; border-radius: 6px; background: #1f3d2a; color: #f3f1ea; pointer-events: none; }
   .wx-glance { transition: opacity 0.3s ease; }
@@ -2229,7 +2229,7 @@ function wxDayBody(day, showDate = true, dayChip = "") {
   // The date chip, the min/max temperature chip and the weather info all sit inside the top-left of
   // the wash, one above the other. Days with no date line keep the old summary layout.
   const tempChip = `<span class="wx-temp-chip"><span class="wx-tmin">${wxDeg(day.tmin)}</span><span class="wx-tmax">${wxDeg(day.tmax)}</span></span>`;
-  const dateChip = `${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> <span class="wx-date-dot">&middot;</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span>`;
+  const dateChip = `${wxHolidayChip(day.date)}<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span>`;
   const overlay = `<div class="wx-overlay">${glance}</div>`;
   // Today / Tomorrow sits fixed in the top right of the wash.
   const slot = dayChip ? `<span class="wx-day-slot">${dayChip}</span>` : "";
