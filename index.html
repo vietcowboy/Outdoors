@@ -575,7 +575,11 @@
   /* Tab-style selector: the selected location is marked by an accent underline across
      its whole container, rather than a filled button. */
   .wx-spot {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
     font-family: inherit;
     font-size: 0.8rem;
     text-align: center;
@@ -1774,8 +1778,8 @@ window.addEventListener("unhandledrejection", (e) => {
 // request the page makes, so the published snapshot can't drift out of step with it.
 // Keep it self-contained: plain declarations, nothing from elsewhere in the page.
 const WX_SPOTS = [
-  { area: "Grampians", name: "Northern Grampians", lat: -36.97, lng: 142.44, covers: "Andersens, Trackside, the Citadel and surrounds" },
-  { area: "Grampians", name: "Central Grampians", lat: -37.14, lng: 142.52, covers: "Bleachers, Venus Baths and surrounds" },
+  { area: "Grampians", name: "Andersens, Trackside, Citadel", lat: -36.97, lng: 142.44, covers: "Andersens, Trackside, the Citadel and surrounds" },
+  { area: "Grampians", name: "Venus Baths, Bleachers", lat: -37.14, lng: 142.52, covers: "Bleachers, Venus Baths and surrounds" },
   { area: "Cathedral Ranges", name: "Cathedral Ranges", lat: -37.30, lng: 145.90, covers: "the Cathedral Range and surrounds" },
   { area: "Mount Alexander", name: "Mount Alexander", lat: -37.05, lng: 144.30, covers: "Mount Alexander and surrounds" },
   { area: "Mount Macedon", name: "Mount Macedon", lat: -37.35, lng: 144.58, covers: "Mount Macedon and surrounds" },
