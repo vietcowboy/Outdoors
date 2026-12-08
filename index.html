@@ -662,6 +662,8 @@
   .hour-scrub-cond { margin-top: 0.15rem; font-size: 0.72rem; }
   .hour-scrub-row { display: flex; align-items: center; gap: 0.4rem; }
   .hour-scrub-rain { display: inline-flex; align-items: center; gap: 0.25rem; }
+  .hour-scrub-hum-row { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem; }
+  .hour-scrub-hum-note { font-size: 0.7rem; color: #4a4a4a; }
   .hour-scrub-humidity { display: inline-block; margin-top: 0.2rem; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; }
   .hour-scrub-humidity.wx-hum-dry { background: #d9d9d9; color: #222; }
   .hour-scrub-humidity.wx-hum-good { background: #bfe3c8; color: #14391f; }
@@ -2691,8 +2693,8 @@ function showHourScrub(chart, k, clientX, clientY, fixed = false) {
     `<strong class="hour-scrub-time">${wxHourLabel(h.hour)}</strong>` +
     `<span class="hour-scrub-row"><span class="hour-scrub-temp">${h.temp != null ? `${Math.round(h.temp)}°C` : "–"}</span><span class="hour-scrub-sep" aria-hidden="true">·</span><span class="hour-scrub-rain"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5s7 7.8 7 12.5a7 7 0 1 1-14 0C5 10.3 12 2.5 12 2.5Z" fill="currentColor"/></svg>${rain} (${Math.round(h.prob)}%)</span></span>` +
     (heat ? `<span class="wx-heat-chip wx-heat-${h.heat} hour-scrub-heat">${heat}</span>` : "") +
-    `<span class="hour-scrub-cond">Climbing: <span class="wx-cond ${cond.level}">${cond.label}</span> <span class="hour-scrub-why">${why}</span></span>` +
-    (hum ? `<span class="hour-scrub-humidity wx-hum-${hum}">Humidity ${Math.round(h.humidity)}%</span>` : "");
+    `<span class="hour-scrub-cond"><span class="wx-cond ${cond.level}">${cond.label}</span> <span class="hour-scrub-why">${why}</span></span>` +
+    (hum ? `<span class="hour-scrub-hum-row"><span class="hour-scrub-humidity wx-hum-${hum}">Humidity ${Math.round(h.humidity)}%</span><span class="hour-scrub-hum-note">${h.humidity >= 20 && h.humidity <= 50 ? "Optimal" : "20-50% is ideal"}</span></span>` : "");
   hourScrub.hidden = false;
   const w = hourScrub.offsetWidth, hh = hourScrub.offsetHeight;
   if (fixed && bars) {
