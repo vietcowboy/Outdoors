@@ -1910,7 +1910,7 @@ wxSpots.addEventListener("click", (e) => {
   wxSpot = +b.dataset.i;
   wxSpots.querySelectorAll(".wx-spot").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
   // Slide the row so the tapped pill is fully on screen when it was cut off.
-  b.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+  revealPill(b);
   wxSafeRender();
 });
 
@@ -2720,6 +2720,21 @@ document.addEventListener("touchmove", (e) => {
 }, { passive: false });
 
 // Only the chart being pressed fades its chip; the other days stay as they are.
+// Scroll the pill row so the tapped pill is fully visible, and a sliver of any neighbouring pill
+// that is cut off too, so the reader can tell there are more options.
+function revealPill(pill) {
+  const row = pill.parentElement;
+  const peek = 24;
+  const rowBox = row.getBoundingClientRect();
+  const left = pill.getBoundingClientRect().left - rowBox.left + row.scrollLeft;
+  const right = left + pill.offsetWidth;
+  const minX = pill.previousElementSibling ? left - peek : left;
+  const maxX = pill.nextElementSibling ? right + peek : right;
+  let target = null;
+  if (minX < row.scrollLeft) target = minX;
+  else if (maxX > row.scrollLeft + row.clientWidth) target = maxX - row.clientWidth;
+  if (target !== null) row.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+}
 function setWxPressing(on, chart) {
   document.querySelectorAll(".wx-hourly.wx-pressing").forEach(el => el.classList.remove("wx-pressing"));
   if (on && chart) chart.classList.add("wx-pressing");
