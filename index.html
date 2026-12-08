@@ -635,7 +635,7 @@
   .wx-bars { position: relative; flex: 1; display: flex; align-items: flex-end; gap: 0; height: 6rem; border-bottom: 1px solid var(--border); }
   .wx-temp-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
   .wx-temp-labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-  .wx-temp-labels span { position: absolute; transform: translate(-50%, -50%); font-size: 0.64rem; font-weight: 700; color: #1f2320; white-space: nowrap; background: var(--temp-color); padding: 1px 4px; border-radius: 3px; }
+  .wx-temp-labels span { position: absolute; transform: translate(-50%, -50%); font-size: 0.64rem; font-weight: 400; color: #000; white-space: nowrap; background: var(--temp-color); padding: 1px 4px; border-radius: 3px; }
   .wx-temp-dots { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
   .wx-temp-dots span { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--temp-color); transform: translate(-50%, -50%); }
   .wx-bars i { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); opacity: 0.6; pointer-events: none; }
@@ -2093,6 +2093,15 @@ function wxHeatOverlay(hours) {
 // A temperature line (with a value label at every hour) drawn as an SVG
 // overlay on top of the rain bars/conditions wash, sharing the same 24-slot
 // horizontal grid so an hour lines up between both layers.
+// Blue for the day's coolest temperatures, red for its hottest, blended smoothly between.
+// Both ends are light enough that black text on them passes WCAG AA (contrast well above 4.5:1).
+const WX_COOL = [143, 193, 240], WX_HOT = [240, 144, 138];
+let wxGradientId = 0;
+function wxTempColour(t, lo, hi) {
+  const f = hi > lo ? Math.min(1, Math.max(0, (t - lo) / (hi - lo))) : 0;
+  const c = WX_COOL.map((v, i) => Math.round(v + (WX_HOT[i] - v) * f));
+  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+}
 function wxTempLine(hours) {
   const temps = hours.map(h => h.temp).filter(t => t != null);
   if (!temps.length) return "";
@@ -2102,14 +2111,18 @@ function wxTempLine(hours) {
   const pts = hours.map((h, k) => {
     const x = ((k + 0.5) / hours.length) * 100;
     const y = h.temp == null ? null : (100 - padBottom) - ((h.temp - tMin) / range) * (100 - padTop - padBottom);
-    return { x, y, temp: h.temp, idx: k };
+    return { x, y, temp: h.temp, idx: k, c: wxTempColour(h.temp, tMin, tMax) };
   }).filter(p => p.y != null);
   if (!pts.length) return "";
   const line = pts.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ");
+  // The line runs cool to hot along its length: one gradient stop per hour, in that hour's colour.
+  const gid = `wx-tg-${++wxGradientId}`;
+  const stops = pts.map(p => `<stop offset="${(p.x / 100).toFixed(4)}" stop-color="${p.c}"/>`).join("");
   const svg = `<svg class="wx-temp-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <polyline points="${line}" fill="none" stroke="var(--temp-color)" stroke-width="0.9" vector-effect="non-scaling-stroke"/>
+    <defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">${stops}</linearGradient></defs>
+    <polyline points="${line}" fill="none" stroke="url(#${gid})" stroke-width="0.9" vector-effect="non-scaling-stroke"/>
   </svg>`;
-  const dots = `<div class="wx-temp-dots" aria-hidden="true">${pts.map(p => `<span style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%"></span>`).join("")}</div>`;
+  const dots = `<div class="wx-temp-dots" aria-hidden="true">${pts.map(p => `<span style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%;background:${p.c}"></span>`).join("")}</div>`;
   // Rain values are pinned near the bottom of the chart (~85%+ from the
   // top) — if a temperature label would land in that band on an hour
   // that also has a rain value, push it up clear of the collision so
@@ -2121,7 +2134,7 @@ function wxTempLine(hours) {
   const labels = `<div class="wx-temp-labels" aria-hidden="true">${pts.map(p => {
     const collides = hours[p.idx].mm >= 0.1 && p.y > RAIN_LABEL_ZONE;
     const labelY = collides ? Math.min(p.y, CLEAR_OF_RAIN) : p.y;
-    return `<span data-i3="${p.idx % 3}"${p.idx === 0 ? " data-first" : ""} style="left:${p.x.toFixed(2)}%;top:${labelY.toFixed(2)}%">${Math.round(p.temp)}°</span>`;
+    return `<span data-i3="${p.idx % 3}"${p.idx === 0 ? " data-first" : ""} style="left:${p.x.toFixed(2)}%;top:${labelY.toFixed(2)}%;background:${p.c}">${Math.round(p.temp)}°</span>`;
   }).join("")}</div>`;
   return svg + dots + labels;
 }
