@@ -805,7 +805,7 @@
     .wx-cond { font-size: 0.66rem; padding: 0.2rem 0.35rem; }
     .wx-spot { font-size: 0.75rem; padding: 0.25rem 0.6rem 0.35rem; }
   /* Forecast areas are one-select pills in a single row that scrolls sideways when they do not all fit. */
-  .wx-spots { gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; padding: 2px 0 6px; margin-bottom: 4px; }
+  .wx-spots { gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; padding: 2px 0 6px; margin-bottom: 16px; }
   .wx-spot { flex: 0 0 auto; white-space: nowrap; line-height: 1.2; padding: 0.35rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 0.8rem; }
   .wx-spot:hover { color: var(--text); border-color: var(--accent); }
   .wx-spot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -1902,6 +1902,8 @@ wxSpots.addEventListener("click", (e) => {
   if (!b) return;
   wxSpot = +b.dataset.i;
   wxSpots.querySelectorAll(".wx-spot").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  // Slide the row so the tapped pill is fully on screen when it was cut off.
+  b.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
   wxSafeRender();
 });
 
