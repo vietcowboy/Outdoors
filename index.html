@@ -2361,7 +2361,9 @@ function renderWeather() {
   // The covers line sits inside the scroller, so it scrolls away with the days
   // rather than holding height above them.
   let weekBreaks = 0;
-  wxBody.innerHTML = wxStaleBanner()
+  // Sydney lists the crags each forecast covers under its tab.
+  const wxCovers = WX_SPOTS[wxSpot] && WX_SPOTS[wxSpot].area === "Sydney" ? `<p class="wx-covers">${wxEsc(WX_SPOTS[wxSpot].covers)}</p>` : "";
+  wxBody.innerHTML = wxStaleBanner() + wxCovers
     + '<ul class="wx-days">' + "" + days.map((day, overall) => {
     const dayChip = overall === 0 ? `<span class="wx-day-chip">Today</span>` : overall === 1 ? `<span class="wx-day-chip">Tomorrow</span>` : "";
     // Each Monday after the first card starts a new week. The first break is the
