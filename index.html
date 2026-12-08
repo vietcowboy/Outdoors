@@ -2349,8 +2349,8 @@ function renderWeather() {
   // The covers line sits inside the scroller, so it scrolls away with the days
   // rather than holding height above them.
   let weekBreaks = 0;
-  wxBody.innerHTML = wxStaleBanner() + `<p class="wx-covers">Covers ${WX_SPOTS[wxSpot].covers}.${wxUpdatedText()}</p>`
-    + '<ul class="wx-days">' + (view.yesterday ? wxYesterdayCard(view.yesterday) : "") + days.map((day, overall) => {
+  wxBody.innerHTML = wxStaleBanner()
+    + '<ul class="wx-days">' + "" + days.map((day, overall) => {
     const dayChip = overall === 0 ? `<span class="wx-day-chip">Today</span>` : overall === 1 ? `<span class="wx-day-chip">Tomorrow</span>` : "";
     // Each Monday after the first card starts a new week. The first break is the
     // familiar "Next week"; later ones are dated, since "next" stops being true.
