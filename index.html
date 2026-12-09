@@ -2064,18 +2064,27 @@ function wxCondBand(hours) {
 
 // The end of a run can be midnight (hour 24), which wxHourLabel would read as 12pm.
 const wxHourEnd = h => h === 24 ? "midnight" : wxHourLabel(h);
-// Cold-weather streaks, by air temperature (°C), from the bouldering thresholds:
-// 5 and above none; 0–5 yellow; −10 to 0 red; below −10 black with skulls.
-const WX_HEAT = [
-  { lv: 1, max: 5, label: "Cold: good friction, but cold fingers" },
-  { lv: 2, max: 0, label: "Very cold, challenging" },
-  { lv: 3, max: -10, label: "Generally unsuitable" },
-];
+// Streaks by air temperature (°C). Heat: 25–29 yellow (heat advisory), 30–34 red (heat warning),
+// 35 and above black with skulls (extreme heat warning). Cold: 0–5 yellow, −10 to 0 red, below −10
+// black with skulls. Nothing between 5 and 25.
+const WX_HEAT_LABELS = {
+  hot: ["Heat advisory", "Heat warning", "Extreme heat warning"],
+  cold: ["Cold: good friction, but cold fingers", "Very cold, challenging", "Generally unsuitable"],
+};
 function wxHeatLevel(t) {
-  if (t == null || t >= 5) return 0;
+  if (t == null) return 0;
+  if (t >= 35) return 3;
+  if (t >= 30) return 2;
+  if (t >= 25) return 1;
+  if (t >= 5) return 0;
   if (t < -10) return 3;
   if (t < 0) return 2;
   return 1;
+}
+// The label for a streak level, from the side of zero the temperature is on.
+function wxHeatLabel(lv, t) {
+  if (!lv) return "";
+  return WX_HEAT_LABELS[t >= 5 ? "hot" : "cold"][lv - 1];
 }
 // Contiguous runs of the same heat level across the day: { lv, from, to, max }.
 function wxHeatRuns(hours) {
@@ -2112,7 +2121,7 @@ function wxHeatOverlay(hours) {
     return html;
   }).join("");
   const hits = runs.map(r => {
-    const name = WX_HEAT.find(x => x.lv === r.lv).label;
+    const name = wxHeatLabel(r.lv, r.max);
     return `<div class="wx-heat-run" title="${name}: ${wxHourLabel(r.from)}–${wxHourEnd(r.to)}, up to ${Math.round(r.max)}°C" style="left:${pct(r.from)}%;width:${pct(r.to - r.from)}%"></div>`;
   }).join("");
   return `<div class="wx-heat" aria-hidden="true">${layers}${hits}</div>`;
@@ -2692,7 +2701,7 @@ function showHourScrub(chart, k, clientX, clientY, fixed = false) {
   }
   const h = day?.hours?.[k];
   if (!h) return;
-  const heat = h.heat ? WX_HEAT.find(x => x.lv === h.heat).label : "";
+  const heat = h.heat ? wxHeatLabel(h.heat, h.temp) : "";
   // The climbing conditions for this hour, from the same rule as the day's chart: every hour has
   // one, including the early morning and late evening.
   const cond = { level: WX_LEVELS[h.lv], label: WX_LABELS[h.lv] };
