@@ -2069,7 +2069,7 @@ const wxHourEnd = h => h === 24 ? "midnight" : wxHourLabel(h);
 // black with skulls. Nothing between 5 and 25.
 const WX_HEAT_LABELS = {
   hot: ["Heat advisory", "Heat warning", "Extreme heat warning"],
-  cold: ["Cold: good friction, but cold fingers", "Very cold, challenging", "Generally unsuitable"],
+  cold: ["Cold", "Very cold, challenging", "Generally unsuitable"],
 };
 function wxHeatLevel(t) {
   if (t == null) return 0;
