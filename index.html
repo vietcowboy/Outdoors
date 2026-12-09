@@ -2064,19 +2064,18 @@ function wxCondBand(hours) {
 
 // The end of a run can be midnight (hour 24), which wxHourLabel would read as 12pm.
 const wxHourEnd = h => h === 24 ? "midnight" : wxHourLabel(h);
-// Heat warnings, by air temperature (°C), as the Bureau-style thresholds the page uses:
-// 25–29 heat advisory, 30–34 heat warning, 35 and above extreme heat warning.
+// Cold-weather streaks, by air temperature (°C), from the bouldering thresholds:
+// 5 and above none; 0–5 yellow; −10 to 0 red; below −10 black with skulls.
 const WX_HEAT = [
-  { lv: 1, min: 25, label: "Heat advisory" },
-  { lv: 2, min: 30, label: "Heat warning" },
-  { lv: 3, min: 35, label: "Extreme heat warning" },
+  { lv: 1, max: 5, label: "Cold: good friction, but cold fingers" },
+  { lv: 2, max: 0, label: "Very cold, challenging" },
+  { lv: 3, max: -10, label: "Generally unsuitable" },
 ];
 function wxHeatLevel(t) {
-  if (t == null) return 0;
-  if (t >= 35) return 3;
-  if (t >= 30) return 2;
-  if (t >= 25) return 1;
-  return 0;
+  if (t == null || t >= 5) return 0;
+  if (t < -10) return 3;
+  if (t < 0) return 2;
+  return 1;
 }
 // Contiguous runs of the same heat level across the day: { lv, from, to, max }.
 function wxHeatRuns(hours) {
