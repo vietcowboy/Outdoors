@@ -678,7 +678,8 @@
   .wx-hourly { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .wx-bars { touch-action: pan-y; }
   .hour-scrub-time { font-size: 0.85rem; }
-  .hour-scrub-heat { margin-top: 0.15rem; }
+  .hour-scrub-head { display: flex; align-items: center; gap: 0.4rem; }
+  .hour-scrub-heat { margin-top: 0; }
   .photo-btn, .map-btn { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; margin-left: 0.3rem; padding: 0; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--on-accent); cursor: pointer; vertical-align: middle; }
   .photo-btn:hover, .photo-btn:focus-visible, .map-btn:hover, .map-btn:focus-visible { filter: brightness(1.12); }
   .photo-btn:hover, .map-btn:hover { color: var(--on-accent); border-color: var(--accent); }
@@ -2690,9 +2691,8 @@ function showHourScrub(chart, k, clientX, clientY, fixed = false) {
   const rain = h.mm < 0.1 ? "0 mm" : `${h.mm.toFixed(1)} mm`;
   const hum = wxHumidityLevel(h.humidity);
   hourScrub.innerHTML =
-    `<strong class="hour-scrub-time">${wxHourLabel(h.hour)}</strong>` +
+    `<span class="hour-scrub-head"><strong class="hour-scrub-time">${wxHourLabel(h.hour)}</strong>${heat ? `<span class="wx-heat-chip wx-heat-${h.heat} hour-scrub-heat">${heat}</span>` : ""}</span>` +
     `<span class="hour-scrub-row"><span class="hour-scrub-temp">${h.temp != null ? `${Math.round(h.temp)}°C` : "–"}</span><span class="hour-scrub-sep" aria-hidden="true">·</span><span class="hour-scrub-rain"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5s7 7.8 7 12.5a7 7 0 1 1-14 0C5 10.3 12 2.5 12 2.5Z" fill="currentColor"/></svg>${rain} (${Math.round(h.prob)}%)</span></span>` +
-    (heat ? `<span class="wx-heat-chip wx-heat-${h.heat} hour-scrub-heat">${heat}</span>` : "") +
     `<span class="hour-scrub-cond"><span class="wx-cond ${cond.level}">${cond.label}</span> <span class="hour-scrub-why">${why}</span></span>` +
     (hum ? `<span class="hour-scrub-hum-row"><span class="hour-scrub-humidity wx-hum-${hum}">Humidity ${Math.round(h.humidity)}%</span><span class="hour-scrub-hum-note">${h.humidity >= 20 && h.humidity <= 50 ? "Optimal" : "20-50% is ideal"}</span></span>` : "");
   hourScrub.hidden = false;
