@@ -660,6 +660,10 @@
   .photo-box { max-width: min(92vw, 900px); }
   .hour-scrub { position: fixed; z-index: 70; transform: translateX(-50%); pointer-events: none; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; min-width: 9rem; padding: 0.45rem 0.6rem; border-radius: 8px; background: #ffffff; color: #1f2320; box-shadow: 0 6px 18px rgba(0,0,0,0.25); font-size: 0.75rem; line-height: 1.35; white-space: nowrap; }
   .hour-scrub-cond { margin-top: 0.15rem; font-size: 0.72rem; }
+  /* The dry / uncertain / wet chip uses the same fill as its band on the wash (the dark-theme band colours). */
+  .hour-scrub .wx-cond.good { background: #406a4c; color: #ffffff; }
+  .hour-scrub .wx-cond.average { background: #706630; color: #ffffff; }
+  .hour-scrub .wx-cond.bad { background: #70413b; color: #ffffff; }
   .hour-scrub-row { display: flex; align-items: center; gap: 0.4rem; }
   .hour-scrub-rain { display: inline-flex; align-items: center; gap: 0.25rem; }
   .hour-scrub-hum-row { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem; }
