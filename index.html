@@ -822,6 +822,10 @@
     border: none; padding: 0; cursor: pointer; text-decoration: underline; }
   @media (max-width: 480px) {
     .wx-axis-labels span:first-child, .wx-axis-labels .wx-axis-end { display: none; }
+    /* Phones: the date and temperature chips stay put; the holiday and Today/Tomorrow labels scroll sideways. */
+    .wx-topbar { flex-wrap: nowrap; }
+    .wx-topbar-right { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+    .wx-topbar-right > * { flex-shrink: 0; }
     .wx-temp-labels span[data-i3][data-first] { display: none; }
     .modal-box.weather-box { padding: 1rem; }
     .wx-day { font-size: 0.74rem; }
@@ -2305,7 +2309,7 @@ function wxDayBody(day, showDate = true, dayChip = "") {
   const overlay = `<div class="wx-overlay">${glance}</div>`;
   // Today / Tomorrow sits fixed in the top right of the wash.
   const slot = dayChip ? `<span class="wx-day-slot">${dayChip}</span>` : "";
-  const topbar = `<div class="wx-topbar"><div class="wx-overlay-top">${dateChip}${tempChip}${slot}</div><div class="wx-topbar-right">${holidayChip}</div></div>`;
+  const topbar = `<div class="wx-topbar"><div class="wx-overlay-top">${dateChip}${tempChip}</div><div class="wx-topbar-right">${holidayChip}${slot}</div></div>`;
   if (showDate) return `<div class="wx-hourly" data-wx-date="${day.date}">${topbar}${wxHourly(day, overlay)}</div>`;
   return `<div class="wx-summary">
       <div class="wx-temp">${iconHtml}${tempHtml}</div>
