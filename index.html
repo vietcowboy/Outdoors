@@ -639,7 +639,7 @@
   .wx-temp-dots { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
   .wx-temp-dots span { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--temp-color); transform: translate(-50%, -50%); }
   .wx-bars i { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); opacity: 0.6; pointer-events: none; }
-  .wx-band { position: absolute; inset: 0; border-radius: 2px; pointer-events: none; }
+  .wx-band { position: absolute; inset: 0; border-radius: 2px; pointer-events: none; z-index: 0; }
   /* Heat: diagonal stripes, so it reads as a different kind of signal from the solid rain wash.
      Yellow = heat advisory, orange = heat warning, red = extreme heat warning. */
   .wx-heat { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
@@ -739,7 +739,8 @@
   .wx-temp-chip .wx-tmin, .wx-temp-chip .wx-tmax { background: none; color: inherit; padding: 0; }
   .wx-glance { position: relative; display: flex; gap: 0.6rem; align-items: center; font-size: 0.64rem; padding: 3px 7px; border-radius: 6px; background: #1f3d2a; color: #f3f1ea; pointer-events: none; }
   .wx-glance { transition: opacity 0.3s ease; }
-  .wx-hourly.wx-pressing .wx-glance { opacity: 0.1; }
+  /* While the wash is pressed or hovered, the weather info sits behind the rain bars and temperature chips (above the wash colour). */
+  .wx-hourly.wx-pressing .wx-overlay { z-index: 1; }
   .wx-glance { flex-direction: column; align-items: flex-start; gap: 3px; }
   .wx-glance-row { display: flex; gap: 0.6rem; align-items: center; }
   .wx-glance-summary { display: flex; align-items: center; gap: 4px; font-weight: 400; }
