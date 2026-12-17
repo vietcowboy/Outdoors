@@ -714,6 +714,10 @@
   .wx-axis-labels { position: absolute; left: 0; right: 0; top: 100%; margin-top: 0.25rem; height: 0.9rem; pointer-events: none; }
   .wx-axis-labels .wx-axis-end { transform: translateX(-100%); }
   .wx-axis-labels span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
+  .wx-outlook { padding: 0.25rem 0 0.1rem; position: relative; }
+  .wx-outlook .wx-topbar { position: static; }
+  .wx-outlook-line { margin: 0.5rem 0 0; font-size: 0.85rem; }
+  .wx-outlook-note { margin: 0.15rem 0 0; font-size: 0.72rem; color: var(--muted); }
   .modal-box p.wx-hourly-empty { font-size: 0.72rem; margin: 0.35rem 0 0; color: var(--muted); }
   .wx-date { display: flex; align-items: center; gap: 0; line-height: 1.25; margin-bottom: 0.5rem; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
   .wx-date > * { flex-shrink: 0; }
@@ -1833,6 +1837,10 @@ const WX_SPOTS = [
 // another batch is appended each time the reader nears the bottom, up to the
 // WX_FORECAST_DAYS the API gives us.
 const WX_DAYS_PER_BATCH = 7, WX_FORECAST_DAYS = 16, WX_PAST_DAYS = 2;
+// Open-Meteo's daily forecast stops at 16 days. The feed runs to WX_TOTAL_DAYS: the days after
+// those 16 come from its seasonal API (ECMWF's 46-day ensemble) as a rougher "outlook" — see
+// wxLoadOutlook. They sit outside <wx-config> because the published snapshot doesn't cover them.
+const WX_TOTAL_DAYS = 21;
 function wxForecastUrl() {
   const params = new URLSearchParams({
     latitude: WX_SPOTS.map(s => s.lat).join(","),
@@ -2287,6 +2295,7 @@ function wxHolidayChip(iso) {
 
 // showDate is false for the Yesterday card, whose collapsed header already names the day.
 function wxDayBody(day, showDate = true, dayChip = "") {
+  if (day.outlook) return wxOutlookBody(day, dayChip);
   const [icon, desc] = wxKind(day.code);
   // Unknown values read as a dash, never as a confident zero: a null temperature used to
   // render as 0°, and a null rain total as "0 mm".
@@ -2318,6 +2327,20 @@ function wxDayBody(day, showDate = true, dayChip = "") {
       ${windHtml}
       </div>
       <div class="wx-hourly" data-wx-date="${day.date}">${wxHourly(day)}</div>`;
+}
+
+// A day past the 16-day forecast: no hourly chart, no weather symbol — the model gives only
+// daily figures, averaged across its 51 runs, so the card says what it is.
+function wxOutlookBody(day, dayChip) {
+  const rainText = day.rain == null ? "–" : `${day.rain < 0.1 ? "0" : day.rain < 10 ? day.rain.toFixed(1) : Math.round(day.rain)} mm`;
+  const dateChip = `<span class="wx-date-chip"><span class="wx-date-day">${wxFmt(day.date, { weekday: "short" })}</span> ${wxFmt(day.date, { day: "numeric", month: "short" })}</span>`;
+  const tempChip = `<span class="wx-temp-chip"><span class="wx-tmin">${wxDeg(day.tmin)}</span><span class="wx-tmax">${wxDeg(day.tmax)}</span></span>`;
+  const slot = dayChip ? `<span class="wx-day-slot">${dayChip}</span>` : "";
+  return `<div class="wx-outlook" data-wx-date="${day.date}">
+      <div class="wx-topbar"><div class="wx-overlay-top">${dateChip}${tempChip}</div><div class="wx-topbar-right">${wxHolidayChip(day.date)}${slot}</div></div>
+      <p class="wx-outlook-line"><strong>${rainText}</strong> rain expected${day.prob == null ? "" : ` · ${Math.round(day.prob)}% chance of rain`}</p>
+      <p class="wx-outlook-note">Long-range outlook — a rough guide, not a forecast</p>
+    </div>`;
 }
 
 function wxYesterdayCard(day) {
@@ -2355,7 +2378,15 @@ function wxCoversToday(spots) {
 }
 function wxView(days, today = wxToday(new Date(), wxTzOf(days))) {
   const k = wxTodayIndex(days, today);
-  return k < 0 ? null : { yesterday: k > 0 ? days[k - 1] : null, days: days.slice(k) };
+  if (k < 0) return null;
+  let list = days.slice(k);
+  // Outlook days follow the last day the forecast has, up to WX_TOTAL_DAYS from today.
+  const outlook = wxOutlook && wxData ? wxOutlook[wxData.indexOf(days)] : null;
+  if (outlook && list.length) {
+    const last = list[list.length - 1].date;
+    list = list.concat(outlook.filter(d => d.date > last)).slice(0, WX_TOTAL_DAYS);
+  }
+  return { yesterday: k > 0 ? days[k - 1] : null, days: list };
 }
 
 // --- How old the forecast on screen is ---
@@ -2606,6 +2637,56 @@ async function wxFetchLive() {
   return wxFirstFresh(WX_LIVE_HOSTS.map(([host, what]) => () => wxFetchLiveFrom(host, what)), WX_HEDGE_MS);
 }
 
+// --- The outlook: days 17 to 21 ---
+// Open-Meteo's seasonal API serves ECMWF's 46-day ensemble: 51 runs of the same forecast from
+// slightly different starting points. Past two weeks they disagree widely, so a single run
+// would be noise; the card shows their average, and the share of runs that had at least 1 mm of rain (shown as the chance of rain).
+let wxOutlook = null, wxOutlookAt = 0;
+const WX_OUTLOOK_REFRESH_MS = 6 * 3600 * 1000;
+function wxOutlookUrl() {
+  const params = new URLSearchParams({
+    latitude: WX_SPOTS.map(s => s.lat).join(","),
+    longitude: WX_SPOTS.map(s => s.lng).join(","),
+    daily: "temperature_2m_max,temperature_2m_min,precipitation_sum",
+    timezone: "auto",
+    forecast_days: WX_TOTAL_DAYS,
+  });
+  return `https://seasonal-api.open-meteo.com/v1/seasonal?${params}`;
+}
+function wxParseOutlook(json) {
+  const locs = Array.isArray(json) ? json : [json];
+  if (locs.length !== WX_SPOTS.length) throw new Error("unexpected outlook shape");
+  return locs.map(loc => {
+    const d = loc && loc.daily;
+    if (!d || !Array.isArray(d.time)) throw new Error("outlook has no days");
+    // The control run (no suffix) and the numbered members are all runs of the ensemble.
+    const runs = k => Object.keys(d).filter(c => c === k || c.startsWith(k + "_member")).map(c => d[c]);
+    const tmax = runs("temperature_2m_max"), tmin = runs("temperature_2m_min"), rain = runs("precipitation_sum");
+    const mean = (cols, i) => {
+      const v = cols.map(c => wxNum(c[i])).filter(x => x != null);
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    };
+    return d.time.map((t, i) => {
+      if (typeof t !== "string" || !WX_ISO.test(t)) throw new Error("outlook has a malformed date");
+      const r = rain.map(c => wxNum(c[i])).filter(x => x != null);
+      return { date: t, outlook: true, code: null, tmax: mean(tmax, i), tmin: mean(tmin, i), rain: mean(rain, i),
+               prob: r.length ? 100 * r.filter(x => x >= 1).length / r.length : null, wind: null, gust: null, hours: [] };
+    }).filter(day => !wxEmptyDay(day));
+  });
+}
+// Best effort: if the seasonal API is down or slow, the feed just stops at 16 days.
+async function wxLoadOutlook() {
+  if (wxOutlook && Date.now() - wxOutlookAt < WX_OUTLOOK_REFRESH_MS) return;
+  try {
+    const res = await wxFetch(wxOutlookUrl(), {}, "the outlook");
+    wxOutlook = wxParseOutlook(await wxReadJson(res, "the outlook"));
+    wxOutlookAt = Date.now();
+    wxSafeRender();
+  } catch (err) {
+    console.warn("[cragify] no outlook past the 16-day forecast:", err.message);
+  }
+}
+
 // --- Loading ---
 async function loadWeather(force = false) {
   if (wxLoading || (wxData && !force)) return;
@@ -2634,6 +2715,7 @@ async function loadWeather(force = false) {
   }
   if (wxData && wxCoversToday(wxData)) {
     wxSafeRender();
+    wxLoadOutlook();
   } else {
     // Open-Meteo's reason is the one worth reporting: the snapshot only fails when the
     // site itself is unreachable, or (run locally) when there isn't one.
